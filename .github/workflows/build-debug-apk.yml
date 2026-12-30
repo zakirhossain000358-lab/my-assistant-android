@@ -22,7 +22,7 @@ jobs:
       - name: Unzip project
         run: unzip -o my-assistant-android.zip
       - name: Patch FLAG_NEW_TASK
-        run: file=my-assistant-android/app/src/main/java/com/zakir/myassistant/AgentLoop.kt; perl -i -pe 's/(?<!\.)\bFLAG_NEW_TASK\b/Intent.FLAG_NEW_TASK/g' "$file"; grep -q '^import android.content.Intent' "$file" || sed -i '/^package /a import android.content.Intent' "$file"; grep -n FLAG_NEW_TASK "$file"
+        run: file=my-assistant-android/app/src/main/java/com/zakir/myassistant/AgentLoop.kt; sed -i 's/FLAG_NEW_TASK/Intent.FLAG_NEW_TASK/g; s/Intent.Intent./Intent./g' "$file"; grep -q 'import android.content.Intent' "$file" || sed -i '/^package /a import android.content.Intent' "$file"; grep -n FLAG_NEW_TASK "$file"
       - name: Build debug APK
         working-directory: my-assistant-android
         run: gradle assembleDebug

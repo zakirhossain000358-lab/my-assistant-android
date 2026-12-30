@@ -21,8 +21,20 @@ jobs:
           gradle-version: '8.7'
       - name: Unzip project
         run: unzip -o my-assistant-android.zip
-      - name: Patch FLAG_NEW_TASK
-        run: file=my-assistant-android/app/src/main/java/com/zakir/myassistant/AgentLoop.kt; sed -i 's/FLAG_NEW_TASK/Intent.FLAG_NEW_TASK/g; s/Intent.Intent./Intent./g' "$file"; grep -q 'import android.content.Intent' "$file" || sed -i '/^package /a import android.content.Intent' "$file"; grep -n FLAG_NEW_TASK "$file"
+      - name: Patch AgentLoop
+        run: |
+          python3 <<'PY'
+          import re
+          p='my-assistant-android/app/src/main/java/com/zakir/myassistant/AgentLoop.kt'
+          s=open(p).read()
+          print('--- before ---')
+          [print(i+1, l) for i,l in enumerate(s.splitlines()[84:110], start=84)]
+          s=s.replace('Intent.FLAG_NEW_TASK','268435456').replace('FLAG_NEW_TASK','268435456')
+          s=re.sub(r'startActivity\((Intent\.ACTION_\w+),\s*(Uri\.parse\([^)]*\))\)\s*\.addFlags\(268435456\)\)?', r'startActivity(Intent(\1, \2).addFlags(268435456))', s)
+          open(p,'w').write(s)
+          print('--- after ---')
+          [print(i+1, l) for i,l in enumerate(s.splitlines()[84:110], start=84)]
+          PY
       - name: Build debug APK
         working-directory: my-assistant-android
         run: gradle assembleDebug
